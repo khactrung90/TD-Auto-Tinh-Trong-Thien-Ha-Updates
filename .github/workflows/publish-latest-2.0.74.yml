@@ -52,7 +52,7 @@ jobs:
           subprocess.run(["openssl","pkeyutl","-verify","-pubin","-inkey","public.der","-keyform","DER","-rawin","-in","signed.json","-sigfile","signature.bin"], check=True)
           Path(asset).write_bytes(archive)
           with ZipFile(asset) as package:
-              assert package.testzip() is None and sorted(package.namelist()) == ["tdauto/compact_reports.pyc","tdauto/da_tau_beta.pyc","tdauto/escort.pyc","tdauto/global_recovery.pyc","tdauto/module_handoff.pyc","tdauto/tong_kim_live.pyc","tdauto/tong_kim_return.pyc","tdauto/ui_v2.pyc"]
+              assert package.testzip() is None and sorted(package.namelist()) == ["tdauto/compact_reports.pyc","tdauto/escort.pyc","tdauto/escort_dynamic.pyc","tdauto/fruit_live.pyc","tdauto/global_recovery.pyc","tdauto/tong_kim_live.pyc","tdauto/tong_kim_return.pyc","tdauto/training.pyc","tdauto/ui_v2.pyc"]
           Path("manifest.json").write_bytes(manifest)
           PY
           gh release upload channel-latest TD_Auto_Core_2.0.74_PATCH.zip --repo "$GITHUB_REPOSITORY" --clobber
