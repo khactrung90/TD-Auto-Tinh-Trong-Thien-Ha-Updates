@@ -1,0 +1,51 @@
+name: Publish signed Core 2.0.65 to TEST
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-test-2.0.65.yml']
+permissions:
+  contents: write
+concurrency: td-auto-release-test
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MANIFEST: eyJzaWduYXR1cmUiOiJnamk1Ty9xbFd1QkorMkdRamxsZ0VTUTJlUi94YXhhT1BoMHNNVFB1T0syaUtQQkJRU283dlBLRGxkL1YwazNNdG9yOUtqNEVLbmZRZmUvR2JFL3RDdz09Iiwic2lnbmVkIjp7ImFzc2V0IjoiVERfQXV0b19Db3JlXzIuMC42NV9QQVRDSC56aXAiLCJiYXNlcyI6WyIyLjAuNjQiXSwiY2hhbm5lbCI6InRlc3QiLCJydW50aW1lIjoiZGNlYmJiOWQzMmI3NzUwOGZjZTI2OWY4MWNkYTAyMjNiY2MyMWY4NWIxZTA3NDk0NjM5ZGFmYmE4MjZjMzYxMCIsInNjaGVtYSI6MSwic2hhMjU2IjoiMzc4ZGM4ZGJlYjgzMGVkOGExYTk2NGM4NzFhOTQ2ZTMwYzNhYjIyOWEzMzQxZDJlNTkzMDZmYzc0OGRkZmY5ZiIsInNpemUiOjMwNTcsInZlcnNpb24iOiIyLjAuNjUifX0K
+      PAYLOAD: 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
+    steps:
+      - name: Verify distribution and publish TEST
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, json, hashlib, subprocess
+          from base64 import b64decode
+          from pathlib import Path
+          from zipfile import ZipFile
+          manifest = b64decode(os.environ["MANIFEST"], validate=True)
+          archive = b64decode(os.environ["PAYLOAD"], validate=True)
+          envelope = json.loads(manifest)
+          signed = envelope["signed"]
+          assert signed["channel"] == "test" and signed["version"] == "2.0.65"
+          assert signed["bases"] == ["2.0.64"]
+          assert signed["asset"] == "TD_Auto_Core_2.0.65_PATCH.zip"
+          assert signed["size"] == len(archive)
+          assert signed["sha256"] == hashlib.sha256(archive).hexdigest()
+          Path("public.der").write_bytes(bytes.fromhex("302a300506032b6570032100e3f3fb08e48aa743d8d1a019694e45f09dc4ea3a92d0ccee71972e39e74d8486"))
+          Path("signed.json").write_bytes(json.dumps(signed, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii"))
+          Path("signature.bin").write_bytes(b64decode(envelope["signature"], validate=True))
+          subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", "public.der", "-keyform", "DER", "-rawin", "-in", "signed.json", "-sigfile", "signature.bin"], check=True)
+          Path(signed["asset"]).write_bytes(archive)
+          with ZipFile(signed["asset"]) as package:
+              assert package.testzip() is None
+              assert sorted(package.namelist()) == ["tdauto/update_labels.pyc", "tdauto/vision_launcher.pyc"]
+          Path("manifest.json").write_bytes(manifest)
+          PY
+          if gh release view channel-test --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease' > prerelease.txt 2>/dev/null; then
+            grep -qx true prerelease.txt
+            gh release upload channel-test TD_Auto_Core_2.0.65_PATCH.zip --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload channel-test manifest.json --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create channel-test TD_Auto_Core_2.0.65_PATCH.zip manifest.json --repo "$GITHUB_REPOSITORY" --prerelease --title "TD Auto TEST 2.0.65" --notes "Signed Vietnamese UI repair for Core 2.0.64."
+          fi
