@@ -1,0 +1,53 @@
+name: Publish signed Core 2.0.114
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-2.0.114.yml']
+permissions:
+  contents: write
+concurrency: td-auto-release-latest
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST: 'eyJzaWduYXR1cmUiOiJoRys1ZDd1L1hvMzkvTkV2THZPbmlyR05XMk9JUXI3UHU5OFZBdkcyWnpvT09ZRG15QVhpNnVTZW5hSUxwbXc1dnFHS1RXQUxYYlloeHZ6MHU4RnNDdz09Iiwic2lnbmVkIjp7ImFzc2V0IjoiVERfQXV0b19Db3JlXzIuMC4xMTRfUEFUQ0guemlwIiwiYmFzZXMiOlsiMi4wLjEwMCIsIjIuMC4xMDEiLCIyLjAuMTAyIiwiMi4wLjEwMyIsIjIuMC4xMDQiLCIyLjAuMTA1IiwiMi4wLjEwNiIsIjIuMC4xMDciLCIyLjAuMTA4IiwiMi4wLjEwOSIsIjIuMC4xMTAiLCIyLjAuMTExIiwiMi4wLjExMiIsIjIuMC4xMTMiLCIyLjAuNjQiLCIyLjAuNjUiLCIyLjAuNjYiLCIyLjAuNjciLCIyLjAuNjgiLCIyLjAuNjkiLCIyLjAuNzAiLCIyLjAuNzEiLCIyLjAuNzIiLCIyLjAuNzMiLCIyLjAuNzQiLCIyLjAuNzUiLCIyLjAuNzYiLCIyLjAuNzciLCIyLjAuNzgiLCIyLjAuNzkiLCIyLjAuODAiLCIyLjAuODEiLCIyLjAuODIiLCIyLjAuODMiLCIyLjAuODQiLCIyLjAuODUiLCIyLjAuODYiLCIyLjAuODciLCIyLjAuODgiLCIyLjAuODkiLCIyLjAuOTAiLCIyLjAuOTIiLCIyLjAuOTMiLCIyLjAuOTQiLCIyLjAuOTUiLCIyLjAuOTYiLCIyLjAuOTciLCIyLjAuOTgiLCIyLjAuOTkiXSwiY2hhbm5lbCI6ImxhdGVzdCIsInJ1bnRpbWUiOiJkY2ViYmI5ZDMyYjc3NTA4ZmNlMjY5ZjgxY2RhMDIyM2JjYzIxZjg1YjFlMDc0OTQ2MzlkYWZiYTgyNmMzNjEwIiwic2NoZW1hIjoxLCJzaGEyNTYiOiIxNGUwMzgyNzUzN2Y3NWExYWNjMjM2ODEyOGUwNDlhODQwOWNmMjk1OTdjY2I3ZTBiN2QzMDY1NzM1NTA5ZjA4Iiwic2l6ZSI6NTMxODUzLCJ2ZXJzaW9uIjoiMi4wLjExNCJ9fQo='
+    steps:
+      - name: Reconstruct audited signed package
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download channel-latest --repo "$GITHUB_REPOSITORY" --pattern TD_Auto_Core_2.0.113_PATCH.zip
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/core-patches/2.0.114.delta?ref=$GITHUB_SHA" --jq .content | base64 -d > delta.txt
+          python - <<'PY'
+          import os, json, hashlib, base64, zlib, zipfile, pathlib
+          old = pathlib.Path("TD_Auto_Core_2.0.113_PATCH.zip").read_bytes()
+          assert hashlib.sha256(old).hexdigest() == "216d75a7ceba88d5561cc36b8025876ed0b88dd2030f00b8ac9243f89575aba1"
+          segments = json.loads(zlib.decompress(base64.b64decode(pathlib.Path("delta.txt").read_text())))
+          raw = b"".join(old[s[0]:s[0]+s[1]] if isinstance(s,list) else base64.b64decode(s) for s in segments)
+          manifest = base64.b64decode(os.environ["LATEST"])
+          envelope = json.loads(manifest)
+          signed = envelope["signed"]
+          assert signed["version"] == "2.0.114" and signed["channel"] == "latest"
+          assert {"2.0.65","2.0.72","2.0.113"} <= set(signed["bases"])
+          assert signed["asset"] == "TD_Auto_Core_2.0.114_PATCH.zip"
+          assert len(raw) == signed["size"] == 531853
+          assert hashlib.sha256(raw).hexdigest() == signed["sha256"] == "14e03827537f75a1acc2368128e049a8409cf29597ccb7e0b7d3065735509f08"
+          pathlib.Path(signed["asset"]).write_bytes(raw)
+          with zipfile.ZipFile(signed["asset"]) as z:
+              assert sorted(z.namelist()) == ["tdauto/capture.pyc","tdauto/cart_presence.pyc","tdauto/compact_reports.pyc","tdauto/da_tau_beta.pyc","tdauto/da_tau_live.pyc","tdauto/da_tau_rules.pyc","tdauto/escort.pyc","tdauto/escort_daily.pyc","tdauto/escort_dynamic.pyc","tdauto/fruit_hud.pyc","tdauto/fruit_live.pyc","tdauto/fruit_live_route.pyc","tdauto/fruit_live_settings.pyc","tdauto/fruit_recovery.pyc","tdauto/fruit_turbo.pyc","tdauto/global_recovery.pyc","tdauto/knowledge_center.pyc","tdauto/module_handoff.pyc","tdauto/notifications.pyc","tdauto/npc_purchase.pyc","tdauto/online_start.pyc","tdauto/online_update.pyc","tdauto/portable_update.pyc","tdauto/tong_kim_battle.pyc","tdauto/tong_kim_live.pyc","tdauto/tong_kim_minimap.pyc","tdauto/tong_kim_return.pyc","tdauto/training.pyc","tdauto/ui_v2.pyc","tdauto/update_labels.pyc","tdauto/vision_launcher.pyc","tdauto/window_links.pyc","tdauto/windows.pyc"]
+              assert z.testzip() is None
+          pathlib.Path("public.der").write_bytes(bytes.fromhex("302a300506032b6570032100e3f3fb08e48aa743d8d1a019694e45f09dc4ea3a92d0ccee71972e39e74d8486"))
+          pathlib.Path("signed.json").write_bytes(json.dumps(signed,sort_keys=True,separators=(",",":")).encode("ascii"))
+          pathlib.Path("signature.bin").write_bytes(base64.b64decode(envelope["signature"]))
+          pathlib.Path("manifest.json").write_bytes(manifest)
+          PY
+          openssl pkeyutl -verify -pubin -inkey public.der -keyform DER -rawin -in signed.json -sigfile signature.bin
+      - name: Publish LATEST
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release upload channel-latest TD_Auto_Core_2.0.114_PATCH.zip --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload channel-latest manifest.json --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit channel-latest --repo "$GITHUB_REPOSITORY" --title "LATEST - Core 2.0.114"
